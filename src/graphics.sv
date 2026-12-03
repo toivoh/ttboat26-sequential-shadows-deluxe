@@ -826,21 +826,36 @@ module graphics_top #(
 	wire [1:0] logo_src = logo_diff[5] ? logo_src1 : logo_src0;
 
 	wire [11:0] logo_addr = {logo_y, logo_src, logo_x, logo_part};
-	wire logo_out;
-	logo_table logo(
-		.addr(logo_addr), .data(logo_out)
-	);
-
-	wire logo_mask;
-	wire logo_show = xx[8] && (logo_on || (logo_fade_in && logo_mask));
-
-	reg [1:0] logo_d;
-	always_ff @(posedge clk) logo_d[enable] <= logo_out & logo_show;
-	wire logo_data = logo_d[0];
 
 	//wire [Y_MOVED_BITS-1:0] ym = y_moved + (quick_logo_move ? -2**Y_BITS : 2**Y_BITS);
 	wire [Y_MOVED_BITS-1:0] ym = y_moved + (quick_logo_move ? -5*2**(Y_BITS-2) : 2**Y_BITS);
-	assign logo_mask = ym[Y_BITS+1] ^ logo_fade_invert;
+	wire logo_mask = ym[Y_BITS+1] ^ logo_fade_invert;
+	wire logo_show = xx[8] && (logo_on || (logo_fade_in && logo_mask));
+
+`ifdef USE_LOGO_PIPE
+	reg [11:0] logo_addr_delayed;
+	reg logo_show_delayed;
+	always_ff @(posedge clk) begin
+		logo_addr_delayed <= logo_addr;
+		logo_show_delayed <= logo_show;
+	end
+	wire enable_delayed = !enable;
+`else
+	wire [11:0] logo_addr_delayed = logo_addr;
+	wire logo_show_delayed = logo_show;
+	wire enable_delayed = enable;
+`endif
+
+
+	wire logo_out;
+	logo_table logo(
+		.addr(logo_addr_delayed), .data(logo_out)
+	);
+
+	reg [1:0] logo_d;
+	always_ff @(posedge clk) logo_d[enable_delayed] <= logo_out & logo_show_delayed;
+	wire logo_data = logo_d[0];
+
 
 	wire force_sat0 = logo_data;
 	`ifdef USE_OCCLUSION

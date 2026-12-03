@@ -45,6 +45,8 @@
 `define USE_GRAPHICS_JUMPS
 `define USE_FM
 
+`define USE_LOGO_PIPE
+
 
 `ifndef FPGA
 
