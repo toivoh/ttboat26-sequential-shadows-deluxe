@@ -866,7 +866,7 @@ module graphics_top #(
 	end
 
 	wire [LOGO_DATA_BITS-1:0] logo_out_wide;
-	logo_table_p2 logo(
+	logo_table_p4 logo(
 		.addr(logo_addr_reduced), .data(logo_out_wide)
 	);
 
