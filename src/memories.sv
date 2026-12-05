@@ -120,6 +120,7 @@ endmodule : np_latch_ram
 
 `endif
 
+`ifdef NOT_DEFINED
 
 module np_latch_registers #( parameter NUM_REGS=2, DATA_BITS=8, USE_ALU_REG_PRUNING=0 ) (
 		input wire clk, reset,
@@ -199,3 +200,5 @@ module np_latch_registers #( parameter NUM_REGS=2, DATA_BITS=8, USE_ALU_REG_PRUN
 	endgenerate
 	*/
 endmodule : np_latch_registers
+
+`endif

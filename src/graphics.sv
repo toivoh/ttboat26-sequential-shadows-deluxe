@@ -834,26 +834,59 @@ module graphics_top #(
 
 `ifdef USE_LOGO_PIPE
 	reg [11:0] logo_addr_delayed;
-	reg logo_show_delayed;
+	reg logo_show_delayed, logo_show_delayed2;
 	always_ff @(posedge clk) begin
 		logo_addr_delayed <= logo_addr;
+		logo_show_delayed2 <= logo_show_delayed;
 		logo_show_delayed <= logo_show;
 	end
 	wire enable_delayed = !enable;
+`ifdef LOGO_P_BITS
+	wire logo_show_delayed_n = logo_show_delayed2;
+`else
+	wire logo_show_delayed_n = logo_show_delayed;
+`endif
+
 `else
 	wire [11:0] logo_addr_delayed = logo_addr;
-	wire logo_show_delayed = logo_show;
+	wire logo_show_delayed_n = logo_show;
 	wire enable_delayed = enable;
 `endif
 
 
 	wire logo_out;
+
+`ifdef LOGO_P_BITS
+	localparam LOGO_DATA_BITS = 1 << `LOGO_P_BITS;
+
+	logic [11-`LOGO_P_BITS:0] logo_addr_reduced;
+	always_comb begin
+		logo_addr_reduced = logo_addr_delayed;
+		logo_addr_reduced[11-`LOGO_P_BITS:5-`LOGO_P_BITS] = logo_addr_delayed[11:5];
+	end
+
+	wire [LOGO_DATA_BITS-1:0] logo_out_wide;
+	logo_table_p2 logo(
+		.addr(logo_addr_reduced), .data(logo_out_wide)
+	);
+
+//	assign logo_out = logo_out_wide[logo_addr_delayed[4 -: `LOGO_P_BITS]];
+
+	reg [`LOGO_P_BITS-1:0] logo_addr_delayed2_partial;
+	reg [LOGO_DATA_BITS-1:0] logo_out_wide_delayed;
+	always_ff @(posedge clk) begin
+		logo_addr_delayed2_partial <= logo_addr_delayed[4 -: `LOGO_P_BITS];
+		logo_out_wide_delayed <= logo_out_wide;
+	end
+	assign logo_out = logo_out_wide_delayed[logo_addr_delayed2_partial];
+`else
 	logo_table logo(
 		.addr(logo_addr_delayed), .data(logo_out)
 	);
+`endif
 
 	reg [1:0] logo_d;
-	always_ff @(posedge clk) logo_d[enable_delayed] <= logo_out & logo_show_delayed;
+	always_ff @(posedge clk) logo_d[enable_delayed] <= logo_out & logo_show_delayed_n;
 	wire logo_data = logo_d[0];
 
 
