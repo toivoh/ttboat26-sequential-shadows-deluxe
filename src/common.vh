@@ -46,7 +46,7 @@
 `define USE_FM
 
 `define USE_LOGO_PIPE
-`define LOGO_P_BITS 4 // When not defined, assume 1-bit output from logo table
+`define LOGO_P_BITS 2 // When not defined, assume 1-bit output from logo table
 
 
 `ifndef FPGA
