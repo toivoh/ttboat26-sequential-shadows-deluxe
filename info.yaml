@@ -22,6 +22,7 @@ project:
     - "sine_table_generated.v"
 #    - "logo_table_generated2.v"
     - "logo_table_generated3_p2.v" # use with `define LOGO_P_BITS 2
+    - "logo_table_generated3_p3.v" # use with `define LOGO_P_BITS 3
     - "logo_table_generated3_p4.v" # use with `define LOGO_P_BITS 4
     - "graphics.sv"
     - "raster_scan2.sv"
